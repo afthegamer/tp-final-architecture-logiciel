@@ -1,0 +1,17 @@
+{
+  "annotations": {
+    "changelogDate": "20260423150721"
+  },
+  "applications": ["myApp", "tacheservice"],
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "nom",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "Colonne",
+  "relationships": [],
+  "service": "serviceImpl"
+}

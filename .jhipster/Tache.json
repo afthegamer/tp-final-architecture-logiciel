@@ -1,0 +1,54 @@
+{
+  "annotations": {
+    "changelogDate": "20260423150521"
+  },
+  "applications": ["myApp", "tacheservice"],
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "intitule",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "dateCreation",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "nbHeuresEstimees",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["required", "min", "max"],
+      "fieldValidateRulesMax": "20",
+      "fieldValidateRulesMin": "5"
+    },
+    {
+      "fieldName": "nbHeuresReelles",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "developpeurId",
+      "fieldType": "Long"
+    },
+    {
+      "fieldName": "projetId",
+      "fieldType": "Long"
+    }
+  ],
+  "name": "Tache",
+  "relationships": [
+    {
+      "otherEntityName": "typeTache",
+      "relationshipName": "typeTache",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "colonne",
+      "relationshipName": "colonne",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "service": "serviceImpl"
+}

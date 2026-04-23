@@ -1,0 +1,33 @@
+{
+  "annotations": {
+    "changelogDate": "20260423150421"
+  },
+  "applications": ["myApp", "projetservice"],
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "nom",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "code",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "pattern"],
+      "fieldValidateRulesPattern": "^[A-Z]{2}-\\d{3}$"
+    },
+    {
+      "fieldName": "dateHeureCreation",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "dateHeureLivraison",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "Projet",
+  "relationships": [],
+  "service": "serviceImpl"
+}
