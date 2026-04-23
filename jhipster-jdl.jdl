@@ -1,0 +1,83 @@
+application {
+  config {
+    baseName myApp
+    applicationType gateway
+    packageName fr.esgi.kanban.app
+    authenticationType jwt
+    prodDatabaseType postgresql
+    clientFramework react
+  }
+  entities *
+}
+
+application {
+  config {
+    baseName tacheservice
+    applicationType microservice
+    packageName fr.esgi.kanban.tache
+    authenticationType jwt
+    prodDatabaseType postgresql
+  }
+  entities Tache, TypeTache, Colonne
+}
+
+application {
+  config {
+    baseName developpeurservice
+    applicationType microservice
+    packageName fr.esgi.kanban.developpeur
+    authenticationType jwt
+    prodDatabaseType postgresql
+  }
+  entities Developpeur
+}
+
+application {
+  config {
+    baseName projetservice
+    applicationType microservice
+    packageName fr.esgi.kanban.projet
+    authenticationType jwt
+    prodDatabaseType mariadb
+  }
+  entities Projet
+}
+
+entity Developpeur {
+  prenom String required
+  nom String required
+  email String required
+}
+
+entity Projet {
+  nom String required
+  code String required pattern(/^[A-Z]{2}-\d{3}$/)
+  dateHeureCreation LocalDate required
+  dateHeureLivraison LocalDate required
+}
+
+entity Tache {
+  intitule String required
+  dateCreation LocalDate required
+  nbHeuresEstimees Integer required min(5) max(20)
+  nbHeuresReelles Integer
+  developpeurId Long
+  projetId Long
+}
+
+entity TypeTache {
+  nom String required
+  couleur String required
+}
+
+entity Colonne {
+  nom String required
+}
+
+relationship ManyToOne {
+  Tache{typeTache} to TypeTache
+  Tache{colonne} to Colonne
+}
+
+dto Developpeur, Projet, Tache, TypeTache, Colonne with mapstruct
+service Developpeur, Projet, Tache, TypeTache, Colonne with serviceImpl
