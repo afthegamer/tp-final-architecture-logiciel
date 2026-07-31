@@ -5,6 +5,7 @@ import { ReducersMapObject, combineReducers } from '@reduxjs/toolkit';
 
 import getStore from 'app/config/store';
 import ErrorBoundaryRoutes from 'app/shared/error/error-boundary-routes';
+import PageNotFound from 'app/shared/error/page-not-found';
 
 import Colonne from './colonne';
 import Developpeur from './developpeur';
@@ -27,6 +28,7 @@ export default () => {
         <Route path="/type-tache/*" element={<TypeTache />} />
         <Route path="/colonne/*" element={<Colonne />} />
         {/* jhipster-needle-add-route-path - JHipster will add routes here */}
+        <Route path="*" element={<PageNotFound />} />
       </ErrorBoundaryRoutes>
     </div>
   );

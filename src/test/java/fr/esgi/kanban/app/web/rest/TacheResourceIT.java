@@ -8,10 +8,16 @@ import static org.hamcrest.Matchers.is;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.esgi.kanban.app.IntegrationTest;
+import fr.esgi.kanban.app.domain.Colonne;
 import fr.esgi.kanban.app.domain.Tache;
+import fr.esgi.kanban.app.domain.TypeTache;
+import fr.esgi.kanban.app.repository.ColonneRepository;
 import fr.esgi.kanban.app.repository.EntityManager;
 import fr.esgi.kanban.app.repository.TacheRepository;
+import fr.esgi.kanban.app.repository.TypeTacheRepository;
+import fr.esgi.kanban.app.service.dto.ColonneDTO;
 import fr.esgi.kanban.app.service.dto.TacheDTO;
+import fr.esgi.kanban.app.service.dto.TypeTacheDTO;
 import fr.esgi.kanban.app.service.mapper.TacheMapper;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -68,6 +74,12 @@ class TacheResourceIT {
 
     @Autowired
     private TacheMapper tacheMapper;
+
+    @Autowired
+    private TypeTacheRepository typeTacheRepository;
+
+    @Autowired
+    private ColonneRepository colonneRepository;
 
     @Autowired
     private EntityManager em;
@@ -593,6 +605,45 @@ class TacheResourceIT {
 
         // Validate the database contains one less item
         assertDecrementedRepositoryCount(databaseSizeBeforeDelete);
+    }
+
+    @Test
+    void partialUpdateTachePersistsRelationForeignKeys() throws Exception {
+        // Initialize the database with a tache that has no relation yet
+        insertedTache = tacheRepository.save(tache).block();
+        TypeTache typeTache = typeTacheRepository.save(new TypeTache().nom("Bug").couleur("#ff0000")).block();
+        Colonne colonne = colonneRepository.save(new Colonne().nom("En cours")).block();
+
+        try {
+            TacheDTO patch = new TacheDTO();
+            patch.setId(insertedTache.getId());
+            TypeTacheDTO typeTacheDTO = new TypeTacheDTO();
+            typeTacheDTO.setId(typeTache.getId());
+            patch.setTypeTache(typeTacheDTO);
+            ColonneDTO colonneDTO = new ColonneDTO();
+            colonneDTO.setId(colonne.getId());
+            patch.setColonne(colonneDTO);
+
+            webTestClient
+                .patch()
+                .uri(ENTITY_API_URL_ID, insertedTache.getId())
+                .contentType(MediaType.valueOf("application/merge-patch+json"))
+                .bodyValue(om.writeValueAsBytes(patch))
+                .exchange()
+                .expectStatus()
+                .isOk();
+
+            // The response body echoes the mutated in-memory object, so only the persisted row proves anything:
+            // typeTache and colonne are @Transient, and partialUpdate used to leave the foreign keys untouched.
+            Tache persisted = getPersistedTache(insertedTache);
+            assertThat(persisted.getTypeTacheId()).isEqualTo(typeTache.getId());
+            assertThat(persisted.getColonneId()).isEqualTo(colonne.getId());
+        } finally {
+            tacheRepository.delete(insertedTache).block();
+            insertedTache = null;
+            colonneRepository.delete(colonne).block();
+            typeTacheRepository.delete(typeTache).block();
+        }
     }
 
     protected long getRepositoryCount() {

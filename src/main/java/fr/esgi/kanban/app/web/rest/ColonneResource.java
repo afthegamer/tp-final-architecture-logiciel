@@ -1,6 +1,7 @@
 package fr.esgi.kanban.app.web.rest;
 
 import fr.esgi.kanban.app.repository.ColonneRepository;
+import fr.esgi.kanban.app.security.AuthoritiesConstants;
 import fr.esgi.kanban.app.service.ColonneService;
 import fr.esgi.kanban.app.service.dto.ColonneDTO;
 import fr.esgi.kanban.app.web.rest.errors.BadRequestAlertException;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
@@ -54,6 +56,7 @@ public class ColonneResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<ColonneDTO>> createColonne(@Valid @RequestBody ColonneDTO colonneDTO) throws URISyntaxException {
         LOG.debug("REST request to save Colonne : {}", colonneDTO);
         if (colonneDTO.getId() != null) {
@@ -83,6 +86,7 @@ public class ColonneResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<ColonneDTO>> updateColonne(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody ColonneDTO colonneDTO
@@ -125,6 +129,7 @@ public class ColonneResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<ColonneDTO>> partialUpdateColonne(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody ColonneDTO colonneDTO
@@ -197,6 +202,7 @@ public class ColonneResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<Void>> deleteColonne(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Colonne : {}", id);
         return colonneService

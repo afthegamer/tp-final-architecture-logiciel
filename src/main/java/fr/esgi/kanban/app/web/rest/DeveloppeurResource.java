@@ -1,6 +1,7 @@
 package fr.esgi.kanban.app.web.rest;
 
 import fr.esgi.kanban.app.repository.DeveloppeurRepository;
+import fr.esgi.kanban.app.security.AuthoritiesConstants;
 import fr.esgi.kanban.app.service.DeveloppeurService;
 import fr.esgi.kanban.app.service.dto.DeveloppeurDTO;
 import fr.esgi.kanban.app.web.rest.errors.BadRequestAlertException;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
@@ -54,6 +56,7 @@ public class DeveloppeurResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<DeveloppeurDTO>> createDeveloppeur(@Valid @RequestBody DeveloppeurDTO developpeurDTO)
         throws URISyntaxException {
         LOG.debug("REST request to save Developpeur : {}", developpeurDTO);
@@ -84,6 +87,7 @@ public class DeveloppeurResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<DeveloppeurDTO>> updateDeveloppeur(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody DeveloppeurDTO developpeurDTO
@@ -126,6 +130,7 @@ public class DeveloppeurResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<DeveloppeurDTO>> partialUpdateDeveloppeur(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody DeveloppeurDTO developpeurDTO
@@ -198,6 +203,7 @@ public class DeveloppeurResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<Void>> deleteDeveloppeur(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Developpeur : {}", id);
         return developpeurService

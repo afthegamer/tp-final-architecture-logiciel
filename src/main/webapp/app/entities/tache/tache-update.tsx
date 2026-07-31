@@ -55,13 +55,13 @@ export const TacheUpdate = () => {
       values.nbHeuresEstimees = Number(values.nbHeuresEstimees);
     }
     if (values.nbHeuresReelles !== undefined && typeof values.nbHeuresReelles !== 'number') {
-      values.nbHeuresReelles = Number(values.nbHeuresReelles);
+      values.nbHeuresReelles = values.nbHeuresReelles === '' ? null : Number(values.nbHeuresReelles);
     }
     if (values.developpeurId !== undefined && typeof values.developpeurId !== 'number') {
-      values.developpeurId = Number(values.developpeurId);
+      values.developpeurId = values.developpeurId === '' ? null : Number(values.developpeurId);
     }
     if (values.projetId !== undefined && typeof values.projetId !== 'number') {
-      values.projetId = Number(values.projetId);
+      values.projetId = values.projetId === '' ? null : Number(values.projetId);
     }
 
     const entity = {

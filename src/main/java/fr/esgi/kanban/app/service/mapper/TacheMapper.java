@@ -26,4 +26,19 @@ public interface TacheMapper extends EntityMapper<TacheDTO, Tache> {
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "id", source = "id")
     ColonneDTO toDtoColonneId(Colonne colonne);
+
+    /**
+     * Re-synchronizes the persisted foreign keys with the transient relation objects.
+     *
+     * <p>{@code typeTache} and {@code colonne} are {@code @Transient}: only {@code typeTacheId} and
+     * {@code colonneId} reach the database, and {@link Tache#setTypeTache} / {@link Tache#setColonne} are the
+     * only places that keep them in step. {@code partialUpdate} updates the nested object in place instead of
+     * calling those setters, so without this hook a PATCH would return the new relation while the row kept the
+     * old foreign key. Harmless on {@code toEntity}, which already goes through the setters.
+     */
+    @AfterMapping
+    default void syncRelationIds(@MappingTarget Tache tache) {
+        tache.setTypeTache(tache.getTypeTache());
+        tache.setColonne(tache.getColonne());
+    }
 }

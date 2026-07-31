@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Removes the demo accounts seeded by changeSet 00000000000001 of 00000000000000_initial_schema.xml.
+
+        That changeSet has no context attribute, so it runs under every Liquibase context, production included,
+        and loads config/liquibase/data/user.csv: 'admin'/'admin' (id 1, ROLE_ADMIN) and 'user'/'user' (id 2),
+        both with activated = true. It cannot be given a context of its own because it also creates the core
+        tables and loads the ROLE_ADMIN / ROLE_USER rows, and it must not be edited in place either: Liquibase
+        checksums applied changeSets.
+
+        Removing the accounts here, under context="prod", keeps them available in dev and test.
+        A real deployment must therefore provision its first administrator by other means.
+    -->
+    <changeSet id="20260730190000-1" author="kanban" context="prod">
+        <comment>Remove the default admin/user demo accounts from production databases</comment>
+
+        <delete tableName="jhi_user_authority">
+            <where>user_id IN (1, 2)</where>
+        </delete>
+
+        <delete tableName="jhi_user">
+            <where>id IN (1, 2)</where>
+        </delete>
+    </changeSet>
+
+</databaseChangeLog>

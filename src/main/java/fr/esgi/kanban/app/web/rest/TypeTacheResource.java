@@ -1,6 +1,7 @@
 package fr.esgi.kanban.app.web.rest;
 
 import fr.esgi.kanban.app.repository.TypeTacheRepository;
+import fr.esgi.kanban.app.security.AuthoritiesConstants;
 import fr.esgi.kanban.app.service.TypeTacheService;
 import fr.esgi.kanban.app.service.dto.TypeTacheDTO;
 import fr.esgi.kanban.app.web.rest.errors.BadRequestAlertException;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
@@ -54,6 +56,7 @@ public class TypeTacheResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<TypeTacheDTO>> createTypeTache(@Valid @RequestBody TypeTacheDTO typeTacheDTO) throws URISyntaxException {
         LOG.debug("REST request to save TypeTache : {}", typeTacheDTO);
         if (typeTacheDTO.getId() != null) {
@@ -83,6 +86,7 @@ public class TypeTacheResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<TypeTacheDTO>> updateTypeTache(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody TypeTacheDTO typeTacheDTO
@@ -125,6 +129,7 @@ public class TypeTacheResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<TypeTacheDTO>> partialUpdateTypeTache(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody TypeTacheDTO typeTacheDTO
@@ -197,6 +202,7 @@ public class TypeTacheResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
     public Mono<ResponseEntity<Void>> deleteTypeTache(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete TypeTache : {}", id);
         return typeTacheService

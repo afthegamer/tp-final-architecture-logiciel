@@ -11,6 +11,7 @@ import fr.esgi.kanban.app.IntegrationTest;
 import fr.esgi.kanban.app.domain.TypeTache;
 import fr.esgi.kanban.app.repository.EntityManager;
 import fr.esgi.kanban.app.repository.TypeTacheRepository;
+import fr.esgi.kanban.app.security.AuthoritiesConstants;
 import fr.esgi.kanban.app.service.dto.TypeTacheDTO;
 import fr.esgi.kanban.app.service.mapper.TypeTacheMapper;
 import java.time.Duration;
@@ -31,7 +32,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
  */
 @IntegrationTest
 @AutoConfigureWebTestClient(timeout = IntegrationTest.DEFAULT_ENTITY_TIMEOUT)
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class TypeTacheResourceIT {
 
     private static final String DEFAULT_NOM = "AAAAAAAAAA";
