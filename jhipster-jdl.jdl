@@ -6,6 +6,7 @@ application {
     authenticationType jwt
     prodDatabaseType postgresql
     clientFramework react
+    serviceDiscoveryType eureka
   }
   entities *
 }
@@ -17,6 +18,9 @@ application {
     packageName fr.esgi.kanban.tache
     authenticationType jwt
     prodDatabaseType postgresql
+    serviceDiscoveryType eureka
+    serverPort 8081
+    feignClient true
   }
   entities Tache, TypeTache, Colonne
 }
@@ -28,6 +32,8 @@ application {
     packageName fr.esgi.kanban.developpeur
     authenticationType jwt
     prodDatabaseType postgresql
+    serviceDiscoveryType eureka
+    serverPort 8082
   }
   entities Developpeur
 }
@@ -39,6 +45,8 @@ application {
     packageName fr.esgi.kanban.projet
     authenticationType jwt
     prodDatabaseType postgresql
+    serviceDiscoveryType eureka
+    serverPort 8083
   }
   entities Projet
 }
@@ -75,9 +83,13 @@ entity Colonne {
 }
 
 relationship ManyToOne {
-  Tache{typeTache} to TypeTache
-  Tache{colonne} to Colonne
+  Tache{typeTache(nom)} to TypeTache
+  Tache{colonne(nom)} to Colonne
 }
+
+microservice Tache, TypeTache, Colonne with tacheservice
+microservice Developpeur with developpeurservice
+microservice Projet with projetservice
 
 dto Developpeur, Projet, Tache, TypeTache, Colonne with mapstruct
 service Developpeur, Projet, Tache, TypeTache, Colonne with serviceImpl

@@ -1,0 +1,31 @@
+{
+  "annotations": {
+    "changelogDate": "20260829102224"
+  },
+  "applications": ["myApp", "developpeurservice"],
+  "clientRootFolder": "developpeurservice",
+  "databaseType": "sql",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "prenom",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "nom",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "email",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "microserviceName": "developpeurservice",
+  "name": "Developpeur",
+  "relationships": [],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

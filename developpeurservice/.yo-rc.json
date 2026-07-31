@@ -1,0 +1,19 @@
+{
+  "generator-jhipster": {
+    "applicationIndex": 2,
+    "applicationType": "microservice",
+    "authenticationType": "jwt",
+    "baseName": "developpeurservice",
+    "entities": ["Developpeur"],
+    "jhipsterVersion": "9.0.0",
+    "jwtSecretKey": "NWU2ZDNmMDZiODYyZjc0MTcxOGVkNzAzOGI3N2IxMmNmYjNhN2RjNDc3N2JkOGMyMTg0YTU4MGFiY2FjZmFkMzM4MTY1MWRiZjlhOTZiZGFkN2JkMzE1YzQxZDRmMThiMmZlMzE3ZDZkNzZmN2Q5OGE0Nzc0MTJiYzEwYzA2NDY=",
+    "languages": ["en"],
+    "lastLiquibaseTimestamp": 1787998943000,
+    "nativeLanguage": "en",
+    "packageName": "fr.esgi.kanban.developpeur",
+    "prodDatabaseType": "postgresql",
+    "serverPort": "8082",
+    "serviceDiscoveryType": "eureka",
+    "skipClient": true
+  }
+}

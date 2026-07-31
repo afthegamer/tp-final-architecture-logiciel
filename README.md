@@ -1,250 +1,88 @@
-# myApp
+# Kanban ESGI — architecture microservices
 
-This application was generated using JHipster 9.0.0, you can find documentation and help at [https://www.jhipster.tech/documentation-archive/v9.0.0](https://www.jhipster.tech/documentation-archive/v9.0.0).
+Application de gestion de tâches en kanban, générée avec JHipster 9.0.0 puis retouchée à la main.
+Quatre applications Spring Boot et un registre de services :
 
-This is a "gateway" application intended to be part of a microservice architecture, please refer to the [Doing microservices with JHipster][] page of the documentation for more information.
+| Application          | Rôle                                              | Port | Base PostgreSQL |
+| -------------------- | ------------------------------------------------- | ---- | --------------- |
+| `myApp`              | passerelle : front React, routage, comptes        | 8080 | 5432            |
+| `tacheservice`       | Tache, TypeTache, Colonne — clients OpenFeign     | 8081 | 5433            |
+| `developpeurservice` | Developpeur                                       | 8082 | 5434            |
+| `projetservice`      | Projet                                            | 8083 | 5435            |
+| `jhipster-registry`  | Eureka + Spring Cloud Config (conteneur Docker)   | 8761 | —               |
 
-This application is configured for Service Discovery and Configuration with Consul. On launch, it will refuse to start if it is not able to connect to Consul at [http://localhost:8500](http://localhost:8500). For more information, read our documentation on [Consul]https://www.jhipster.tech/documentation-archive/v9.0.0/consul/).
+La découverte de services passe par **Netflix Eureka** (image `jhipster/jhipster-registry:v7.5.0`), le routage par
+Spring Cloud Gateway, les appels inter-services par **OpenFeign** : à la création d'une tâche, `tacheservice`
+vérifie auprès de `developpeurservice` et de `projetservice` que le développeur et le projet référencés
+existent — le jeton JWT de l'appelant est relayé à chaque saut. Le secret JWT est partagé par les quatre
+applications et servi par le registre (Spring Cloud Config).
 
-## Project Structure
+Le détail de l'architecture est dans `ARCHITECTURE.docx` à la racine.
 
-Node is required for generation and recommended for development. `package.json` is always generated for a better development experience with prettier, commit hooks, scripts and so on.
+---
 
-In the project root, JHipster generates configuration files for tools like git, prettier, eslint, husky, and others that are well known and you can find references in the web.
+## Démarrage rapide
 
-`/src/*` structure follows default Java structure.
-
-- `.yo-rc.json` - Yeoman configuration file
-  JHipster configuration is stored in this file at `generator-jhipster` key. You may find `generator-jhipster-*` for specific blueprints configuration.
-- `.yo-resolve` (optional) - Yeoman conflict resolver
-  Allows to use a specific action when conflicts are found skipping prompts for files that matches a pattern. Each line should match `[pattern] [action]` with pattern been a [Minimatch](https://github.com/isaacs/minimatch#minimatch) pattern and action been one of skip (default if omitted) or force. Lines starting with `#` are considered comments and are ignored.
-- `.jhipster/*.json` - JHipster entity configuration files
-
-- `npmw` - wrapper to use locally installed npm.
-  JHipster installs Node and npm locally using the build tool by default. This wrapper makes sure npm is installed locally and uses it avoiding some differences different versions can cause. By using `./npmw` instead of the traditional `npm` you can configure a Node-less environment to develop or test your application.
-- `/src/main/docker` - Docker configurations for the application and services that the application depends on
-
-## Development
-
-The build system will install automatically the recommended version of Node and npm.
-
-We provide a wrapper to launch npm.
-You will only need to run this command when dependencies change in [package.json](package.json).
+Prérequis : Java 21, Node 24, Docker en marche.
 
 ```bash
-./npmw install
+make install
+make start
 ```
 
-We use npm scripts and Webpack as our build system.
+`make install` installe les dépendances npm de la passerelle (une seule fois). `make start` démarre le
+registre Eureka puis les quatre applications ; chacune lance sa base PostgreSQL par Docker Compose au
+démarrage. Compter une à deux minutes ; le message **`TOUT EST PRET`** s'affiche quand les quatre répondent.
 
-Run the following commands in two separate terminals to create a blissful development experience where your browser
-auto-refreshes when files change on your hard drive.
+> Le `Makefile` est écrit et vérifié **sous Windows** (recettes cmd/PowerShell). Sous Linux ou macOS,
+> lancer directement : le registre avec `docker compose -f myApp/src/main/docker/services.yml up -d --wait`,
+> puis `./mvnw spring-boot:run` dans chacun des quatre répertoires d'application.
 
-```bash
-./npmw run backend:start
-./npmw run start
+| Adresse               | Quoi                                       |
+| --------------------- | ------------------------------------------ |
+| http://localhost:8080 | l'application complète (front + API)       |
+| http://localhost:8761 | console Eureka (`admin`/`admin`)           |
+| http://localhost:8081 | API tacheservice                           |
+| http://localhost:8082 | API developpeurservice                     |
+| http://localhost:8083 | API projetservice                          |
+
+Comptes de démonstration **en développement** : `admin`/`admin` et `user`/`user`. Ils sont supprimés sous
+contexte `prod` par un changelog Liquibase dédié — un déploiement réel doit provisionner son premier
+administrateur autrement.
+
+`make` seul affiche l'aide ; `make stop` libère tout (JVM, registre, bases) ; `make test` exécute les
+quatre suites de tests (Docker requis, Testcontainers).
+
+## Pièges connus
+
+1. **Node 24 casse BrowserSync** (`make front`, mode watch uniquement). Le front échoue sur un laconique
+   `AggregateError` : depuis Node 20, `autoSelectFamily` — actif par défaut — tente `::1` **et** `127.0.0.1` et emballe l'échec
+   dans une erreur sans champ `.code`, que `portscanner` ne reconnaît pas. Neutralisé par
+   `NODE_OPTIONS=--no-network-family-autoselection`, exporté par le Makefile.
+
+2. **Les quatre bases PostgreSQL sont lancées par les applications elles-mêmes** (`spring-boot-docker-compose`).
+   Si Docker ne tourne pas, chaque application échoue au démarrage avant même son enregistrement Eureka.
+
+| Piège d'invocation sous Windows         | Symptôme                                    | Contournement                              |
+| --------------------------------------- | ------------------------------------------- | ------------------------------------------ |
+| les scripts npm appellent `./mvnw`      | `'.' n'est pas reconnu`                     | appeler `.\mvnw.cmd` directement           |
+| PowerShell découpe les `-D` non quotés  | `Unknown lifecycle phase ".installnodenpm"` | quoter : `'-Dskip.npm'`                    |
+| Git Bash + chemin contenant un espace   | `'C:\...\java\tp' n'est pas reconnu`        | passer par PowerShell                      |
+| fichiers convertis en CRLF au clone     | des milliers d'erreurs prettier `Delete ␍`  | corrigé par `eol=lf` dans `.gitattributes` |
+
+## Structure du dépôt
+
+```
+jhipster-jdl.jdl        le modèle : 4 applications, 5 entités, répartition par service
+myApp/                  passerelle (React, Spring Cloud Gateway, comptes utilisateurs)
+tacheservice/           microservice des tâches, types et colonnes + clients Feign
+developpeurservice/     microservice des développeurs
+projetservice/          microservice des projets
+Makefile                démarrage, arrêt, tests, builds — cibles commentées
+ARCHITECTURE.docx       rapport d'architecture : vues, annotations, sécurité, tests, exploitation
 ```
 
-Npm is also used to manage CSS and JavaScript dependencies used in this application. You can upgrade dependencies by
-specifying a newer version in [package.json](package.json). You can also run `./npmw update` and `./npmw install` to manage dependencies.
-Add the `help` flag on any command to see how you can use it. For example, `./npmw help update`.
-
-The `./npmw run` command will list all the scripts available to run for this project.
-
-### PWA Support
-
-JHipster ships with PWA (Progressive Web App) support, and it's turned off by default. One of the main components of a PWA is a service worker.
-
-The service worker initialization code is commented out by default. To enable it, uncomment the following code in `src/main/webapp/index.html`:
-
-```html
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./service-worker.js').then(function () {
-      console.log('Service Worker Registered');
-    });
-  }
-</script>
-```
-
-Note: [Workbox](https://developer.chrome.com/docs/workbox) powers JHipster's service worker. It dynamically generates the `service-worker.js` file.
-
-### Managing dependencies
-
-For example, to add [Leaflet](https://leafletjs.com/) library as a runtime dependency of your application, you would run the following command:
-
-```bash
-./npmw install --save --save-exact leaflet
-```
-
-To benefit from TypeScript type definitions from [DefinitelyTyped](https://definitelytyped.org/) repository in development, you would run the following command:
-
-```bash
-./npmw install --save-dev --save-exact @types/leaflet
-```
-
-Then you would import the JS and CSS files specified in library's installation instructions so that [Webpack][] knows about them:
-Note: There are still a few other things remaining to do for Leaflet that we won't detail here.
-
-For further instructions on how to develop with JHipster, have a look at [Using JHipster in development](https://www.jhipster.tech/development/).
-
-## Building for production
-
-### Packaging as jar
-
-To build the final jar and optimize the myApp application for production, run:
-
-```bash
-./mvnw -Pprod clean verify
-```
-
-This will concatenate and minify the client CSS and JavaScript files. It will also modify `index.html` so it references these new files.
-To ensure everything worked, run:
-
-```bash
-java -jar target/*.jar
-```
-
-Then navigate to [http://localhost:8080](http://localhost:8080) in your browser.
-
-Refer to [Using JHipster in production][] for more details.
-
-### Packaging as war
-
-To package your application as a war in order to deploy it to an application server, run:
-
-```bash
-./mvnw -Pprod,war clean verify
-```
-
-### JHipster Control Center
-
-JHipster Control Center can help you manage and control your application(s). You can start a local control center server (accessible on http://localhost:7419) with:
-
-```bash
-docker compose -f src/main/docker/jhipster-control-center.yml up
-```
-
-## Testing
-
-### Spring Boot tests
-
-To launch your application's tests, run:
-
-```bash
-./mvnw verify
-```
-
-### Client tests
-
-Unit tests are run by Jest. They're located near components and can be run with:
-
-```bash
-./npmw test
-```
-
-## Others
-
-### Code quality using Sonar
-
-Sonar is used to analyse code quality. You can start a local Sonar server (accessible on http://localhost:9001) with:
-
-```bash
-docker compose -f src/main/docker/sonar.yml up -d
-```
-
-Note: we have turned off forced authentication redirect for UI in [src/main/docker/sonar.yml](src/main/docker/sonar.yml) for out of the box experience while trying out SonarQube, for real use cases turn it back on.
-
-You can run a Sonar analysis with using the [sonar-scanner](https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner) or by using the maven plugin.
-
-Then, run a Sonar analysis:
-
-```bash
-./mvnw -Pprod clean verify sonar:sonar -Dsonar.login=admin -Dsonar.password=admin
-```
-
-If you need to re-run the Sonar phase, please be sure to specify at least the `initialize` phase since Sonar properties are loaded from the sonar-project.properties file.
-
-```bash
-./mvnw initialize sonar:sonar -Dsonar.login=admin -Dsonar.password=admin
-```
-
-Additionally, Instead of passing `sonar.password` and `sonar.login` as CLI arguments, these parameters can be configured from [sonar-project.properties](sonar-project.properties) as shown below:
-
-```bash
-sonar.login=admin
-sonar.password=admin
-```
-
-For more information, refer to the [Code quality page][].
-
-### Docker Compose support
-
-JHipster generates a number of Docker Compose configuration files in the [src/main/docker/](src/main/docker/) folder to launch required third party services.
-
-For example, to start required services in Docker containers, run:
-
-```bash
-docker compose -f src/main/docker/services.yml up -d
-```
-
-To stop and remove the containers, run:
-
-```bash
-docker compose -f src/main/docker/services.yml down
-```
-
-[Spring Docker Compose Integration](https://docs.spring.io/spring-boot/reference/features/dev-services.html) is enabled by default. It's possible to disable it in `application.yml`:
-
-```yaml
-spring:
-  ...
-  docker:
-    compose:
-      enabled: false
-```
-
-You can also fully dockerize your application and all the services that it depends on.
-To achieve this, first build a Docker image of your app by running:
-
-```bash
-npm run java:docker
-```
-
-Or build an arm64 Docker image when using an arm64 processor OS, i.e., Apple Silicon chips (M\*), running:
-
-```bash
-npm run java:docker:arm64
-```
-
-Then run:
-
-```bash
-docker compose -f src/main/docker/app.yml up -d
-```
-
-For more information refer to [Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v9.0.0/docker-compose/), this page also contains information on the Docker Compose sub-generator (`jhipster docker-compose`), which is able to generate Docker configurations for one or several JHipster applications.
-
-## Continuous Integration (optional)
-
-To configure CI for your project, run the ci-cd sub-generator (`jhipster ci-cd`), this will let you generate configuration files for a number of Continuous Integration systems. Consult the [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v9.0.0/setting-up-ci/) page for more information.
-
-## References
-
-- [JHipster Homepage and latest documentation](https://www.jhipster.tech/)
-- [JHipster 9.0.0 archive](https://www.jhipster.tech/documentation-archive/v9.0.0)
-- [Doing microservices with JHipster](https://www.jhipster.tech/documentation-archive/v9.0.0/microservices-architecture/)
-- [Using JHipster in development](https://www.jhipster.tech/documentation-archive/v9.0.0/development/)
-- [Service Discovery and Configuration with Consul](https://www.jhipster.tech/documentation-archive/v9.0.0/microservices-architecture/#consul)
-- [Using Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v9.0.0/docker-compose)
-- [Using JHipster in production](https://www.jhipster.tech/documentation-archive/v9.0.0/production/)
-- [Running tests page](https://www.jhipster.tech/documentation-archive/v9.0.0/running-tests/)
-- [Code quality page](https://www.jhipster.tech/documentation-archive/v9.0.0/code-quality/)
-- [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v9.0.0/setting-up-ci/)
-- [Node.js](https://nodejs.org/)
-- [NPM](https://www.npmjs.com/)
-- [Webpack](https://webpack.js.org/)
-- [BrowserSync](https://www.browsersync.io/)
-- [Jest](https://jestjs.io)
-- [Leaflet](https://leafletjs.com/)
-- [DefinitelyTyped](https://definitelytyped.org/)
+Chaque application garde son README JHipster généré (`myApp/README.md`, …) pour les commandes propres à
+JHipster. Les cinq entités sont déclarées dans `jhipster-jdl.jdl` avec leur service propriétaire
+(`microservice ... with ...`) : toute régénération (`jhipster jdl jhipster-jdl.jdl`) reproduit la même
+répartition.

@@ -1,0 +1,35 @@
+{
+  "generator-jhipster": {
+    "applicationIndex": 0,
+    "applicationType": "gateway",
+    "applications": {
+      "developpeurservice": {
+        "applicationIndex": 2,
+        "serverPort": "8082"
+      },
+      "projetservice": {
+        "applicationIndex": 3,
+        "serverPort": "8083"
+      },
+      "tacheservice": {
+        "applicationIndex": 1,
+        "serverPort": "8081"
+      }
+    },
+    "authenticationType": "jwt",
+    "baseName": "myApp",
+    "clientFramework": "react",
+    "devServerPort": 9060,
+    "entities": ["Developpeur", "Projet", "Tache", "TypeTache", "Colonne"],
+    "jhipsterVersion": "9.0.0",
+    "jwtSecretKey": "NWU2ZDNmMDZiODYyZjc0MTcxOGVkNzAzOGI3N2IxMmNmYjNhN2RjNDc3N2JkOGMyMTg0YTU4MGFiY2FjZmFkMzM4MTY1MWRiZjlhOTZiZGFkN2JkMzE1YzQxZDRmMThiMmZlMzE3ZDZkNzZmN2Q5OGE0Nzc0MTJiYzEwYzA2NDY=",
+    "languages": ["en"],
+    "lastLiquibaseTimestamp": 1787999184000,
+    "nativeLanguage": "en",
+    "packageName": "fr.esgi.kanban.app",
+    "prodDatabaseType": "postgresql",
+    "reactive": true,
+    "serverPort": 8080,
+    "serviceDiscoveryType": "eureka"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "myApp": {
+    "developpeurserviceDeveloppeur": {
+      "home": {
+        "title": "Developpeurs",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Developpeur",
+        "createOrEditLabel": "Create or edit a Developpeur",
+        "notFound": "No Developpeurs found"
+      },
+      "delete": {
+        "question": "Are you sure you want to delete Developpeur {{ id }}?"
+      },
+      "detail": {
+        "title": "Developpeur"
+      },
+      "id": "ID",
+      "prenom": "Prenom",
+      "nom": "Nom",
+      "email": "Email"
+    }
+  },
+  "developpeurserviceApp": {
+    "developpeurserviceDeveloppeur": {
+      "created": "A new Developpeur is created with identifier {{ param }}",
+      "updated": "A Developpeur is updated with identifier {{ param }}",
+      "deleted": "A Developpeur is deleted with identifier {{ param }}"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "myApp": {
+    "tacheserviceColonne": {
+      "home": {
+        "title": "Colonnes",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Colonne",
+        "createOrEditLabel": "Create or edit a Colonne",
+        "notFound": "No Colonnes found"
+      },
+      "delete": {
+        "question": "Are you sure you want to delete Colonne {{ id }}?"
+      },
+      "detail": {
+        "title": "Colonne"
+      },
+      "id": "ID",
+      "nom": "Nom"
+    }
+  },
+  "tacheserviceApp": {
+    "tacheserviceColonne": {
+      "created": "A new Colonne is created with identifier {{ param }}",
+      "updated": "A Colonne is updated with identifier {{ param }}",
+      "deleted": "A Colonne is deleted with identifier {{ param }}"
+    }
+  }
+}

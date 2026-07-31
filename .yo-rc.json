@@ -1,39 +1,12 @@
 {
   "generator-jhipster": {
-    "applicationIndex": 0,
-    "applicationType": "gateway",
-    "authenticationType": "jwt",
-    "baseName": "myApp",
-    "buildTool": "maven",
-    "cacheProvider": "ehcache",
-    "clientFramework": "react",
-    "creationTimestamp": 1776956541988,
-    "databaseType": "sql",
-    "devDatabaseType": "h2Memory",
-    "enableHibernateCache": true,
-    "enableSwaggerCodegen": false,
-    "enableTranslation": false,
-    "entities": ["Developpeur", "Projet", "Tache", "TypeTache", "Colonne"],
-    "gitCompany": "",
-    "iaCTools": ["bicep", "terraform"],
-    "jhiPrefix": "jhi",
-    "jhipsterVersion": "9.0.0",
-    "jwtSecretKey": "MjI2MTEyNDAzZjFkYjQxNGYzMTFjZTMyMWI1YWM0NDk0MWMwNjQzMDc1MWFhOTE4NTRlMzFmODczMjZiMmMxY2U1NzczM2ExN2Y2OWM0NDZmMTgyZDJjZmZiMjllNzQ1MDU2ZWNiMGY3ZTg4YTQzMTMzNWY2N2ZlMDdkNDc4OWI=",
-    "languages": ["en"],
-    "lastLiquibaseTimestamp": 1776956841000,
-    "messageBroker": false,
-    "nativeLanguage": "en",
-    "nodePackageManager": "npm",
-    "packageFolder": "fr/esgi/kanban/app/",
-    "packageName": "fr.esgi.kanban.app",
-    "prodDatabaseType": "postgresql",
-    "reactive": true,
-    "searchEngine": false,
-    "serverPort": 8080,
-    "serviceDiscoveryType": "consul",
-    "testFrameworks": [],
-    "useSass": true,
-    "websocket": false,
-    "withAdminUi": true
+    "appsFolders": [
+      "myApp",
+      "tacheservice",
+      "developpeurservice",
+      "projetservice"
+    ],
+    "baseName": "workspaces",
+    "deploymentType": "none"
   }
 }

@@ -1,0 +1,21 @@
+{
+  "annotations": {
+    "changelogDate": "20260829102624"
+  },
+  "applications": ["myApp", "tacheservice"],
+  "clientRootFolder": "tacheservice",
+  "databaseType": "sql",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "nom",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "microserviceName": "tacheservice",
+  "name": "Colonne",
+  "relationships": [],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}
